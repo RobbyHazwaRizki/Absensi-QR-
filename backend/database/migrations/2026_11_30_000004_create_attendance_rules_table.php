@@ -1,0 +1,26 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('attendance_rules', function (Blueprint $table) {
+            $table->id();
+            $table->string('name', 100)->default('Aturan Default');
+            $table->time('start_time')->default('07:00:00');
+            $table->time('late_after')->default('07:30:00');
+            $table->foreignId('class_id')->nullable()->constrained('classes')->cascadeOnDelete();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('attendance_rules');
+    }
+};

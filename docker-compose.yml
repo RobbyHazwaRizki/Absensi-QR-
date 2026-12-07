@@ -1,0 +1,108 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: absensi_qr_app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./backend:/var/www
+      - ./docker/php/php.ini:/usr/local/etc/php/conf.d/custom.ini
+    networks:
+      - absensi_network
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      - PHP_OPCACHE_ENABLE=1
+
+  nginx:
+    image: nginx:alpine
+    container_name: absensi_qr_nginx
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - ./backend:/var/www
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - absensi_network
+    depends_on:
+      - app
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: absensi_qr_postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: absensi_qr
+      POSTGRES_USER: absensi_user
+      POSTGRES_PASSWORD: absensi_secret
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - absensi_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: absensi_qr_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - absensi_network
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: absensi_qr_mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # Web UI
+    networks:
+      - absensi_network
+
+  queue:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: absensi_qr_queue
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./backend:/var/www
+    networks:
+      - absensi_network
+    depends_on:
+      - postgres
+      - redis
+    command: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: absensi_qr_scheduler
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./backend:/var/www
+    networks:
+      - absensi_network
+    depends_on:
+      - postgres
+      - redis
+    command: sh -c "while true; do php artisan schedule:run --verbose --no-interaction; sleep 60; done"
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  absensi_network:
+    driver: bridge

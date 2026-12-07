@@ -1,0 +1,43 @@
+# === Laravel ===
+backend/.env
+backend/.env.backup
+backend/vendor/
+backend/node_modules/
+backend/public/build/
+backend/public/hot
+backend/public/storage
+backend/storage/*.key
+backend/storage/app/public/*
+backend/storage/debugbar/
+backend/storage/framework/cache/
+backend/storage/framework/sessions/
+backend/storage/framework/testing/
+backend/storage/framework/views/
+backend/storage/logs/*.log
+backend/bootstrap/cache/*.php
+
+# === Node ===
+node_modules/
+*.local
+
+# === Docker ===
+docker/data/
+
+# === OS ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === IDE ===
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# === Misc ===
+*.log
+*.cache
+.phpunit.result.cache

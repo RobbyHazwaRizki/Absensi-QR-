@@ -1,0 +1,14 @@
+# Dipakai HANYA untuk setup awal Laravel.
+# Jalankan: docker compose -f docker-compose.setup.yml run --rm setup
+# Setelah selesai, gunakan docker-compose.yml biasa.
+
+services:
+  setup:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    user: root
+    working_dir: /app
+    volumes:
+      - .:/app
+    entrypoint: sh /app/docker/scripts/setup.sh
